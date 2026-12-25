@@ -366,20 +366,12 @@ class Bag(Collection):
 		else:
 			This runs in O(len(other))
 		"""
-		if isinstance(other, Bag):
-			for elem, other_count in other.counts():
-				count = abs(self.count(elem) - other_count)
-				self._set_count(elem, count)
-		else:
-			# Let a = self.count(elem) and b = other.count(elem)
-			# if a >= b then elem is removed from self b times leaving a - b
-			# if a < b then elem is removed from self a times then added (b - a)
-			# times leaving a - a + (b - a) = b - a
-			for elem in other:
-				try:
-					self._increment_count(elem, -1)
-				except ValueError:
-					self._increment_count(elem, 1)
+		# Count each element before taking the absolute difference.
+		if other is self or not isinstance(other, Bag):
+			other = self._from_iterable(other)
+		for elem, other_count in other.counts():
+			count = abs(self.count(elem) - other_count)
+			self._set_count(elem, count)
 		return self
 
 	def _isub(self, other):
@@ -390,6 +382,8 @@ class Bag(Collection):
 		else:
 			This runs in O(len(it))
 		"""
+		if other is self:
+			other = self.copy()
 		if isinstance(other, Bag):
 			for elem, other_count in other.counts():
 				try:
