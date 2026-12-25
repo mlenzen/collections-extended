@@ -333,6 +333,31 @@ def test_iand():
 	assert b == bag('a')
 
 
+def test_inplace_self_difference():
+	b = bag('aab')
+	alias = b
+	b -= b
+	assert b is alias
+	assert not b
+	assert b.num_unique_elements() == 0
+
+
+def test_inplace_self_xor():
+	b = bag('aab')
+	alias = b
+	b ^= b
+	assert b is alias
+	assert not b
+	assert b.num_unique_elements() == 0
+
+
+def test_xor_repeated_iterable_elements():
+	assert bag('a') ^ iter('aaabb') == bag('aabb')
+	b = bag('a')
+	b ^= list('aaabb')
+	assert b == bag('aabb')
+
+
 def test_ixor():
 	"""Test __ixor__."""
 	b = bag('abbbccd')
