@@ -70,15 +70,16 @@ class SetList(Sequence, Set):
 			self._list.append(value)
 
 	def _extend(self, values):
-		new_values = set()
+		# Preserve insertion order while validating a possibly single-pass iterable.
+		new_values = {}
 		for value in values:
 			if value in new_values:
 				raise ValueError('New values contain duplicates')
 			elif value in self:
 				raise ValueError('New values contain elements already present in self')
 			else:
-				new_values.add(value)
-		for value in values:
+				new_values[value] = None
+		for value in new_values:
 			self._dict[value] = len(self)
 			self._list.append(value)
 
@@ -215,6 +216,7 @@ class SetList(Sequence, Set):
 
 		(i.e. all elements that are in one set but not both.)
 		"""
+		other = setlist(other)
 		return self.union(other) - self.intersection(other)
 
 	def __sub__(self, other):
