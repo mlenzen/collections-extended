@@ -314,6 +314,26 @@ def test_append_duplicate_raises_value_error():
 		sl.append('a')
 
 
+@pytest.mark.parametrize('cls', [setlist, frozensetlist])
+def test_strict_init_iterator(cls):
+	assert list(cls(iter('cab'), raise_on_duplicate=True)) == list('cab')
+
+
+@pytest.mark.parametrize('cls', [setlist, frozensetlist])
+def test_symmetric_difference_iterator(cls):
+	assert list(cls('abc').symmetric_difference(iter('bdd'))) == list('acd')
+
+
+def test_extend_iterator():
+	sl = setlist('a')
+	sl.extend(iter('cb'))
+	assert list(sl) == list('acb')
+	assert sl.index('b') == 2
+	with pytest.raises(ValueError):
+		sl.extend(iter('dd'))
+	assert list(sl) == list('acb')
+
+
 def test_extend_works():
 	"""Test simple extend works."""
 	sl = setlist(range(1))
